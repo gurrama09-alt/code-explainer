@@ -149,9 +149,14 @@ export async function handleAnalyzeRequest(
     return { status: 405, body: { error: 'Method not allowed. Use POST.' } };
   }
 
-  const supabaseUrl = input.env.VITE_SUPABASE_URL || input.env.SUPABASE_URL;
+  const supabaseUrl =
+    input.env.VITE_SUPABASE_URL ||
+    input.env.SUPABASE_URL ||
+    'https://wxjbcfigtxkubivnkwjz.supabase.co';
   const supabaseAnonKey =
-    input.env.VITE_SUPABASE_ANON_KEY || input.env.SUPABASE_ANON_KEY;
+    input.env.VITE_SUPABASE_ANON_KEY ||
+    input.env.SUPABASE_ANON_KEY ||
+    'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Ind4amJjZmlndHhrdWJpdm5rd2p6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc1Nzk1MjEsImV4cCI6MjExMzE1NTUyMX0.PuCD3pDLnbTelR17tXsIT8E7cK0nhJ5LNU8z4Gb10fo';
   const geminiApiKey = input.env.GEMINI_API_KEY;
 
   if (!geminiApiKey || geminiApiKey.startsWith('your_')) {
