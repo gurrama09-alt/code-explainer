@@ -29,9 +29,9 @@ export function LearnPage() {
   useEffect(() => {
     let active = true;
     async function loadProgress() {
-      if (!user) return;
+      const uid = user?.id || 'local-student';
       try {
-        const records = await getLearningProgress(user.id);
+        const records = await getLearningProgress(uid);
         if (active) {
           const map: Record<string, LessonCompletionStatus> = {};
           for (const rec of records) {
@@ -56,7 +56,7 @@ export function LearnPage() {
   );
 
   const handleToggleComplete = async (lesson: LearningLesson) => {
-    if (!user) return;
+    const uid = user?.id || 'local-student';
     const current = statusMap[lesson.title] || 'not_started';
     const next: LessonCompletionStatus =
       current === 'completed' ? 'in_progress' : 'completed';
@@ -64,7 +64,7 @@ export function LearnPage() {
     setStatusMap((prev) => ({ ...prev, [lesson.title]: next }));
     try {
       await upsertLearningProgress({
-        userId: user.id,
+        userId: uid,
         topic: lesson.title,
         completionStatus: next,
       });

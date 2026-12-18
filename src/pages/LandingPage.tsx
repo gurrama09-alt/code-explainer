@@ -22,7 +22,6 @@ import {
 } from 'lucide-react';
 import { Logo } from '../components/Logo';
 import { useTheme } from '../contexts/ThemeContext';
-import { useAuth } from '../contexts/AuthContext';
 import { SUPPORTED_LANGUAGES } from '../types';
 
 const FEATURES = [
@@ -93,7 +92,6 @@ const STEPS = [
 
 export function LandingPage() {
   const { theme, toggleTheme } = useTheme();
-  const { user } = useAuth();
   const [mobileMenu, setMobileMenu] = useState(false);
 
   return (
@@ -133,30 +131,19 @@ export function LandingPage() {
               {theme === 'dark' ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
             </button>
 
-            {user ? (
-              <Link
-                to="/dashboard"
-                className="gradient-btn px-4 py-2 rounded-xl text-sm font-semibold inline-flex items-center gap-1.5"
-              >
-                Go to Dashboard
-                <ArrowRight className="h-4 w-4" />
-              </Link>
-            ) : (
-              <>
-                <Link
-                  to="/auth?mode=login"
-                  className="px-4 py-2 rounded-xl text-sm font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-navy-800 transition-colors"
-                >
-                  Login
-                </Link>
-                <Link
-                  to="/auth?mode=register"
-                  className="gradient-btn px-4 py-2 rounded-xl text-sm font-semibold"
-                >
-                  Sign Up
-                </Link>
-              </>
-            )}
+            <Link
+              to="/dashboard"
+              className="px-4 py-2 rounded-xl text-sm font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-navy-800 transition-colors"
+            >
+              Dashboard
+            </Link>
+            <Link
+              to="/explainer"
+              className="gradient-btn px-4 py-2 rounded-xl text-sm font-semibold inline-flex items-center gap-1.5"
+            >
+              Code Explainer
+              <ArrowRight className="h-4 w-4" />
+            </Link>
           </div>
 
           <button
@@ -208,19 +195,17 @@ export function LandingPage() {
                 {theme === 'dark' ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
               </button>
               <Link
-                to={user ? '/dashboard' : '/auth?mode=login'}
+                to="/dashboard"
                 className="flex-1 text-center py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-sm font-semibold"
               >
-                {user ? 'Dashboard' : 'Login'}
+                Dashboard
               </Link>
-              {!user && (
-                <Link
-                  to="/auth?mode=register"
-                  className="flex-1 text-center py-2 rounded-xl gradient-btn text-sm font-semibold"
-                >
-                  Sign Up
-                </Link>
-              )}
+              <Link
+                to="/explainer"
+                className="flex-1 text-center py-2 rounded-xl gradient-btn text-sm font-semibold"
+              >
+                Start Explaining
+              </Link>
             </div>
           </div>
         )}
@@ -247,7 +232,7 @@ export function LandingPage() {
 
           <div className="mt-9 flex flex-col sm:flex-row items-center justify-center gap-4">
             <Link
-              to={user ? '/explainer' : '/auth?mode=register'}
+              to="/explainer"
               className="w-full sm:w-auto gradient-btn px-7 py-3.5 rounded-xl font-semibold text-base inline-flex items-center justify-center gap-2"
             >
               Start Explaining Code

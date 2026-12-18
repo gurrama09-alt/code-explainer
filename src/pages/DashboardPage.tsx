@@ -24,11 +24,11 @@ export function DashboardPage() {
   useEffect(() => {
     let active = true;
     async function loadDashboard() {
-      if (!user) return;
+      const uid = user?.id || 'local-student';
       try {
         const [expData, progData] = await Promise.all([
-          getUserCodeExplanations(user.id),
-          getLearningProgress(user.id),
+          getUserCodeExplanations(uid),
+          getLearningProgress(uid),
         ]);
         if (active) {
           setExplanations(expData);

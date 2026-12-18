@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { NavLink, useNavigate } from 'react-router-dom';
+import { NavLink } from 'react-router-dom';
 import {
   LayoutDashboard,
   Code2,
@@ -7,7 +7,6 @@ import {
   BookOpen,
   User,
   Settings,
-  LogOut,
   Menu,
   X,
   Sun,
@@ -16,8 +15,6 @@ import {
 import { Logo } from './Logo';
 import { useAuth } from '../contexts/AuthContext';
 import { useTheme } from '../contexts/ThemeContext';
-import { useToast } from '../contexts/ToastContext';
-import { logoutUser } from '../services/authService';
 
 const NAV_ITEMS = [
   { label: 'Dashboard', to: '/dashboard', icon: LayoutDashboard },
@@ -30,30 +27,11 @@ const NAV_ITEMS = [
 
 export function DashboardLayout({ children }: { children: React.ReactNode }) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
-  const { user, profile } = useAuth();
+  const { profile } = useAuth();
   const { theme, toggleTheme } = useTheme();
-  const { showToast } = useToast();
-  const navigate = useNavigate();
 
-  const handleLogout = async () => {
-    try {
-      await logoutUser();
-      showToast('Logged out successfully.', 'success');
-      navigate('/');
-    } catch (err) {
-      showToast(err instanceof Error ? err.message : 'Failed to log out.', 'error');
-    }
-  };
-
-  const avatarUrl =
-    profile?.photoURL ||
-    (user?.user_metadata?.avatar_url as string | undefined) ||
-    null;
-  const displayName =
-    profile?.fullName ||
-    (user?.user_metadata?.full_name as string | undefined) ||
-    user?.email?.split('@')[0] ||
-    'Student';
+  const displayName = profile?.fullName || 'Student';
+  const emailDisplay = profile?.email || 'Beginner Mode';
   const initials = displayName
     .split(' ')
     .map((p) => p[0])
@@ -111,36 +89,20 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
           })}
         </nav>
 
-        <div className="p-3 border-t border-slate-200 dark:border-slate-800/80 space-y-2">
+        <div className="p-3 border-t border-slate-200 dark:border-slate-800/80">
           <div className="flex items-center gap-3 px-3 py-2 rounded-xl bg-slate-100/80 dark:bg-navy-800/60">
-            {avatarUrl ? (
-              <img
-                src={avatarUrl}
-                alt={displayName}
-                className="h-8 w-8 rounded-full object-cover ring-2 ring-indigo-500/40"
-              />
-            ) : (
-              <div className="h-8 w-8 rounded-full bg-gradient-to-br from-blue-600 to-purple-600 flex items-center justify-center text-xs font-bold text-white shrink-0">
-                {initials}
-              </div>
-            )}
+            <div className="h-8 w-8 rounded-full bg-gradient-to-br from-blue-600 to-purple-600 flex items-center justify-center text-xs font-bold text-white shrink-0">
+              {initials}
+            </div>
             <div className="min-w-0 flex-1">
               <p className="text-xs font-semibold truncate text-slate-900 dark:text-white">
                 {displayName}
               </p>
               <p className="text-[11px] truncate text-slate-500 dark:text-slate-400">
-                {user?.email}
+                {emailDisplay}
               </p>
             </div>
           </div>
-
-          <button
-            onClick={handleLogout}
-            className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-rose-600 dark:text-rose-400 hover:bg-rose-500/10 transition-colors"
-          >
-            <LogOut className="h-4 w-4 shrink-0" />
-            <span>Logout</span>
-          </button>
         </div>
       </aside>
 

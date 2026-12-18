@@ -1,6 +1,5 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
 import { GoogleGenerativeAI, SchemaType } from '@google/generative-ai';
-import { createClient } from '@supabase/supabase-js';
 
 const SUPPORTED_LANGUAGES = [
   'Python',
@@ -149,14 +148,6 @@ export async function handleAnalyzeRequest(
     return { status: 405, body: { error: 'Method not allowed. Use POST.' } };
   }
 
-  const supabaseUrl =
-    input.env.VITE_SUPABASE_URL ||
-    input.env.SUPABASE_URL ||
-    'https://wxjbcfigtxkubivnkwjz.supabase.co';
-  const supabaseAnonKey =
-    input.env.VITE_SUPABASE_ANON_KEY ||
-    input.env.SUPABASE_ANON_KEY ||
-    'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Ind4amJjZmlndHhrdWJpdm5rd2p6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc1Nzk1MjEsImV4cCI6MjExMzE1NTUyMX0.PuCD3pDLnbTelR17tXsIT8E7cK0nhJ5LNU8z4Gb10fo';
   const geminiApiKey = input.env.GEMINI_API_KEY;
 
   if (!geminiApiKey || geminiApiKey.startsWith('your_')) {
@@ -167,21 +158,6 @@ export async function handleAnalyzeRequest(
           'GEMINI_API_KEY is not configured on the server. Add it to your .env or Vercel Environment Variables.',
       },
     };
-  }
-
-  if (supabaseUrl && supabaseAnonKey) {
-    const token = input.authHeader?.replace(/^Bearer\s+/i, '');
-    if (!token) {
-      return { status: 401, body: { error: 'Authentication required. Please sign in.' } };
-    }
-    const supabase = createClient(supabaseUrl, supabaseAnonKey);
-    const { data: userData, error: authError } = await supabase.auth.getUser(token);
-    if (authError || !userData.user) {
-      return {
-        status: 401,
-        body: { error: 'Invalid or expired session. Please sign in again.' },
-      };
-    }
   }
 
   const code = typeof input.body.code === 'string' ? input.body.code : '';

@@ -34,9 +34,9 @@ export function HistoryPage() {
   useEffect(() => {
     let active = true;
     async function loadHistory() {
-      if (!user) return;
+      const uid = user?.id || 'local-student';
       try {
-        const data = await getUserCodeExplanations(user.id);
+        const data = await getUserCodeExplanations(uid);
         if (active) {
           setRecords(data);
           if (initialSelectedId) {

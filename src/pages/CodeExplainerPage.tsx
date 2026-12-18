@@ -138,21 +138,17 @@ export function CodeExplainerPage() {
       });
       setAnalysis(result);
 
-      if (user) {
-        try {
-          await saveCodeExplanation({
-            userId: user.id,
-            programmingLanguage: language,
-            originalCode: code,
-            analysis: result,
-          });
-          showToast('Analysis complete & saved to your history!', 'success');
-        } catch (saveErr) {
-          console.error('Failed to save to Supabase:', saveErr);
-          showToast('Analysis complete (could not save to history).', 'warning');
-        }
-      } else {
-        showToast('Analysis complete!', 'success');
+      try {
+        await saveCodeExplanation({
+          userId: user?.id || 'local-student',
+          programmingLanguage: language,
+          originalCode: code,
+          analysis: result,
+        });
+        showToast('Analysis complete & saved to your history!', 'success');
+      } catch (saveErr) {
+        console.error('Failed to save to history:', saveErr);
+        showToast('Analysis complete (could not save to history).', 'warning');
       }
 
       setTimeout(() => {

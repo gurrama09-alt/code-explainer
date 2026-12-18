@@ -1,8 +1,5 @@
-import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
+import React, { createContext, useCallback, useContext, useState } from 'react';
 import type { User } from '@supabase/supabase-js';
-import { isSupabaseConfigured, supabase } from '../lib/supabase';
-import { subscribeToAuthChanges } from '../services/authService';
-import { getUserProfile } from '../services/databaseService';
 import type { SupportedLanguage, UserProfile, UserSettings } from '../types';
 
 interface AuthContextValue {
@@ -16,103 +13,45 @@ interface AuthContextValue {
 
 const AuthContext = createContext<AuthContextValue | undefined>(undefined);
 
+function readLocalProfile(): UserProfile {
+  const fullName = localStorage.getItem('cea-profile-name') || 'Student';
+  const email = localStorage.getItem('cea-profile-email') || 'student@codeexplainer.ai';
+  return {
+    uid: 'local-student',
+    fullName,
+    email,
+    photoURL: null,
+  };
+}
+
+function readLocalSettings(): UserSettings {
+  const preferredLanguage =
+    (localStorage.getItem('cea-preferred-language') as SupportedLanguage) || 'Python';
+  const theme = localStorage.getItem('cea-theme') === 'light' ? 'light' : 'dark';
+  return {
+    userId: 'local-student',
+    theme,
+    preferredLanguage,
+  };
+}
+
 export function AuthProvider({ children }: { children: React.ReactNode }) {
-  const [user, setUser] = useState<User | null>(null);
-  const [profile, setProfile] = useState<UserProfile | null>(null);
-  const [settings, setSettings] = useState<UserSettings | null>(null);
-  const [loading, setLoading] = useState(true);
-
-  const loadUserData = useCallback(async (supaUser: User | null) => {
-    if (!supaUser || !isSupabaseConfigured) {
-      setProfile(null);
-      setSettings(null);
-      return;
-    }
-
-    const savedLang =
-      (localStorage.getItem('cea-preferred-language') as SupportedLanguage) || 'Python';
-    const savedTheme = localStorage.getItem('cea-theme') === 'light' ? 'light' : 'dark';
-
-    setSettings({
-      userId: supaUser.id,
-      theme: savedTheme,
-      preferredLanguage: savedLang,
-    });
-
-    try {
-      const dbProfile = await getUserProfile(supaUser.id);
-      const fallbackName =
-        (supaUser.user_metadata?.full_name as string | undefined) ||
-        supaUser.email?.split('@')[0] ||
-        'Student';
-
-      setProfile(
-        dbProfile || {
-          uid: supaUser.id,
-          fullName: fallbackName,
-          email: supaUser.email || '',
-          photoURL: (supaUser.user_metadata?.avatar_url as string | undefined) || null,
-        }
-      );
-    } catch (err) {
-      console.error('Error loading Supabase user profile:', err);
-      setProfile({
-        uid: supaUser.id,
-        fullName:
-          (supaUser.user_metadata?.full_name as string | undefined) ||
-          supaUser.email?.split('@')[0] ||
-          'Student',
-        email: supaUser.email || '',
-        photoURL: (supaUser.user_metadata?.avatar_url as string | undefined) || null,
-      });
-    }
-  }, []);
-
-  useEffect(() => {
-    let mounted = true;
-
-    async function init() {
-      if (!isSupabaseConfigured || !supabase) {
-        if (mounted) setLoading(false);
-        return;
-      }
-      const {
-        data: { session },
-      } = await supabase.auth.getSession();
-      if (!mounted) return;
-      const currentUser = session?.user ?? null;
-      setUser(currentUser);
-      await loadUserData(currentUser);
-      if (mounted) setLoading(false);
-    }
-
-    init();
-
-    const unsubscribe = subscribeToAuthChanges(async (_event, session) => {
-      const currentUser = session?.user ?? null;
-      setUser(currentUser);
-      await loadUserData(currentUser);
-      setLoading(false);
-    });
-
-    return () => {
-      mounted = false;
-      unsubscribe();
-    };
-  }, [loadUserData]);
+  const [profile, setProfile] = useState<UserProfile>(readLocalProfile);
+  const [settings, setSettings] = useState<UserSettings>(readLocalSettings);
 
   const refreshUserData = useCallback(async () => {
-    await loadUserData(user);
-  }, [loadUserData, user]);
+    setProfile(readLocalProfile());
+    setSettings(readLocalSettings());
+  }, []);
 
   return (
     <AuthContext.Provider
       value={{
-        user,
+        user: null,
         profile,
         settings,
-        loading,
-        isConfigured: isSupabaseConfigured,
+        loading: false,
+        isConfigured: true,
         refreshUserData,
       }}
     >
