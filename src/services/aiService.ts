@@ -1,4 +1,3 @@
-import { getCurrentSession } from './authService';
 import type { AIAnalysisResult, AnalysisMode, SupportedLanguage } from '../types';
 
 interface AnalyzeCodePayload {
@@ -10,18 +9,11 @@ interface AnalyzeCodePayload {
 export async function analyzeCodeWithAI(
   payload: AnalyzeCodePayload
 ): Promise<AIAnalysisResult> {
-  const session = await getCurrentSession();
-  const headers: Record<string, string> = {
-    'Content-Type': 'application/json',
-  };
-
-  if (session?.access_token) {
-    headers.Authorization = `Bearer ${session.access_token}`;
-  }
-
   const response = await fetch('/api/analyze', {
     method: 'POST',
-    headers,
+    headers: {
+      'Content-Type': 'application/json',
+    },
     body: JSON.stringify(payload),
   });
 
