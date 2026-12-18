@@ -1,0 +1,27 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  }
+}
+
+@layer utilities {
+  .glass-card {
+    @apply bg-white/80 dark:bg-navy-800/60 backdrop-blur-xl border border-slate-200/80 dark:border-slate-700/50 shadow-xl shadow-slate-900/5 dark:shadow-black/30;
+  }
+
+  .gradient-text {
+    @apply bg-gradient-to-r from-blue-500 via-indigo-400 to-purple-500 bg-clip-text text-transparent;
+  }
+
+  .gradient-btn {
+    @apply bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 hover:from-blue-500 hover:via-indigo-500 hover:to-purple-500 text-white shadow-lg shadow-indigo-500/25 transition-all duration-200;
+  }
+}
