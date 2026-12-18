@@ -1,6 +1,6 @@
 import { defineConfig, loadEnv, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
-import { handleAnalyzeRequest } from './api/_analyzeHandler';
+import { handleAnalyzeRequest } from './api/analyze';
 
 function localAnalyzeApiPlugin(env: Record<string, string>): Plugin {
   return {
